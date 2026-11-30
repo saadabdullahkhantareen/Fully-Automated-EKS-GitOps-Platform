@@ -13,12 +13,10 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - name: ArgoCD sync failure details
+      - name: Check backend health
         run: |
           aws eks update-kubeconfig --name proshop-eks-dev --region us-east-1
-          echo "=== SYNC RESULT ==="
-          kubectl get application proshop -n argocd -o json | jq ".status.operationState.syncResult.resources[] | select(.message != null) | {kind: .kind, name: .name, message: .message}"
-          echo "=== RESOURCE TREE ==="
-          kubectl get application proshop -n argocd -o json | jq -r ".status.resources[] | [.kind, .name, .status, (.health.status // \"-\")] | @tsv"
-          echo "=== LBC LOGS ==="
-          kubectl logs -n kube-system -l app.kubernetes.io/name=aws-load-balancer-controller --tail=30 || true
+          echo "=== PODS ==="; kubectl get pods -n proshop || true
+          echo "=== BACKEND LOGS ==="; kubectl logs -n proshop -l app=backend --tail=20 || true
+          echo "=== INGRESS ==="; kubectl get ingress -n proshop -o wide || true
+          echo "=== ARGOCD ==="; kubectl get applications -n argocd || true
