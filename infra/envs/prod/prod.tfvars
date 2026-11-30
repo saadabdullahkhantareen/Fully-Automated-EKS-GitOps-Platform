@@ -50,6 +50,6 @@ alb_name_prefix = "k8s-proshop"
 
 backend_secret_id = "proshop/backend-prod"
 
-notification_email = "kalpit.swami@gmail.com"
+notification_email = "saadkhansnack@gmail.com"
 
-# cluster_admin_arn = "arn:aws:iam::395136123952:user/terraform-user"
+# cluster_admin_arn = "arn:aws:iam::395306721588:user/terraform-user"

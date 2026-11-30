@@ -16,8 +16,8 @@ spec:
       helm:
         valueFiles:
           - $values/gitops/argocd/values.yaml
-    - repoURL: https://github.com/kalpit10/cloud-native-ecommerce-platform.git
-      targetRevision: phase1-test
+    - repoURL: https://github.com/saadabdullahkhantareen/Fully-Automated-EKS-GitOps-Platform.git
+      targetRevision: main
       ref: values
 
   destination:

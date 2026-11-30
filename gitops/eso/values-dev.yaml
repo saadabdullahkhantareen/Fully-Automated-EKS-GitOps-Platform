@@ -9,7 +9,7 @@ serviceAccount:
   create: true
   name: "external-secrets-sa"
   annotations:
-    eks.amazonaws.com/role-arn: "arn:aws:iam::395136123952:role/proshop-eks-dev-eso-role"
+    eks.amazonaws.com/role-arn: "arn:aws:iam::395306721588:role/proshop-eks-dev-eso-role"
 
 webhook:
   create: true # WebHook is used for validating the ExternalSecret resources.

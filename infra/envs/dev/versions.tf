@@ -7,7 +7,7 @@ terraform {
     }
   }
   backend "s3" {
-    bucket       = "proshop-tfstate-395136123952-use1"
+    bucket       = "proshop-tfstate-395306721588-use1"
     key          = "envs/dev/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true # SSE-S3 encryption

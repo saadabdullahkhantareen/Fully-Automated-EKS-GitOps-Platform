@@ -9,8 +9,8 @@ metadata:
 spec:
   project: default # The Argo CD project to which this application belongs
   source:
-    repoURL: https://github.com/kalpit10/cloud-native-ecommerce-platform.git
-    targetRevision: phase1-test
+    repoURL: https://github.com/saadabdullahkhantareen/Fully-Automated-EKS-GitOps-Platform.git
+    targetRevision: main
     path: argocd/apps
   destination:
     server: https://kubernetes.default.svc # This is how ArgoCD refers to the same cluster it's running in. It's the internal Kubernetes API server address.

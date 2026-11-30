@@ -221,9 +221,9 @@ cloud-native-ecommerce-platform/
 ```
 
 > **Note:** All Kubernetes manifest files in the `gitops/` and `argocd/` directories
-> currently point to the `phase1-test` branch as the ArgoCD target revision. If you
+> currently point to the `main` branch as the ArgoCD target revision. If you
 > are running this project from the `main` branch after the final merge, update all
-> `targetRevision: phase1-test` references in the ArgoCD Application manifests to
+> `targetRevision: main` references in the ArgoCD Application manifests to
 > `targetRevision: main` before deploying.
 
 ---
@@ -637,7 +637,7 @@ knowing exactly where and why.
 ## Related Repository
 
 Application source code and webapp CI/CD pipeline:
-[Capstone-WebApp](https://github.com/kalpit10/Capstone-WebApp)
+[Capstone-WebApp](https://github.com/saadabdullahkhantareen/Capstone-WebApp)
 
 ---
 
