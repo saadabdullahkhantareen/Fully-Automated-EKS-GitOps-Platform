@@ -16,7 +16,9 @@ jobs:
       - name: ArgoCD sync failure details
         run: |
           aws eks update-kubeconfig --name proshop-eks-dev --region us-east-1
-          echo "=== OPERATION STATE ==="; kubectl get application proshop -n argocd -o jsonpath="{.status.operationState.phase} {.status.operationState.message}" ; echo
-          echo "=== SYNC RESULT ==="; kubectl get application proshop -n argocd -o json | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d.get(status,{}).get(operationState,{}).get(syncResult,{}), indent=2)[:4000])"
-          echo "=== RESOURCE TREE ==="; kubectl get application proshop -n argocd -o json | python3 -c "import json,sys; d=json.load(sys.stdin); [print(r.get(kind), r.get(name), r.get(status), r.get(health,{}).get(status), r.get(message,)[:200]) for r in d.get(status,{}).get(resources,[])]"
-          echo "=== LBC LOGS ==="; kubectl logs -n kube-system -l app.kubernetes.io/name=aws-load-balancer-controller --tail=40 || true
+          echo "=== SYNC RESULT ==="
+          kubectl get application proshop -n argocd -o json | jq ".status.operationState.syncResult.resources[] | select(.message != null) | {kind: .kind, name: .name, message: .message}"
+          echo "=== RESOURCE TREE ==="
+          kubectl get application proshop -n argocd -o json | jq -r ".status.resources[] | [.kind, .name, .status, (.health.status // \"-\")] | @tsv"
+          echo "=== LBC LOGS ==="
+          kubectl logs -n kube-system -l app.kubernetes.io/name=aws-load-balancer-controller --tail=30 || true
