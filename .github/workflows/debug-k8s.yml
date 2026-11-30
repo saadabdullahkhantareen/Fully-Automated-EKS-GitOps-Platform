@@ -1,0 +1,24 @@
+name: debug-k8s
+on:
+  workflow_dispatch: {}
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Check billing and resources
+        run: |
+          echo "=== EKS ==="; aws eks list-clusters --region us-east-1
+          echo "=== EC2 RUNNING ==="; aws ec2 describe-instances --filters "Name=instance-state-name,Values=running,pending" --query "Reservations[].Instances[].InstanceId" --output text
+          echo "=== LOAD BALANCERS ==="; aws elbv2 describe-load-balancers --query "LoadBalancers[].LoadBalancerName" --output text
+          echo "=== NAT ==="; aws ec2 describe-nat-gateways --query "NatGateways[?State!=\x27deleted\x27].NatGatewayId" --output text
+          echo "=== COST NOV 30 ==="; aws ce get-cost-and-usage --time-period Start=2026-11-30,End=2026-12-01 --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --query "ResultsByTime[].Groups[].{Service:Keys[0], Cost:Metrics.UnblendedCost.Amount}" --output table || true
+          echo "=== COST DEC 1 ==="; aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-02 --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --query "ResultsByTime[].Groups[].{Service:Keys[0], Cost:Metrics.UnblendedCost.Amount}" --output table || true
+          echo "=== COST MONTH TOTAL ==="; aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-02 --granularity MONTHLY --metrics UnblendedCost --query "ResultsByTime[].Total.UnblendedCost.Amount" --output text || true
