@@ -13,11 +13,10 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - name: Find NAT EIP and Ingress
+      - name: ArgoCD sync failure details
         run: |
-          echo "=== NAT GATEWAYS ==="; aws ec2 describe-nat-gateways --filter "Name=state,Values=available" --query "NatGateways[].{Id:NatGatewayId, EIP:NatGatewayAddresses[0].PublicIp, State:State}" --output table || true
-          echo "=== EKS NODES ==="; aws ec2 describe-instances --filters "Name=tag:kubernetes.io/cluster/proshop-eks-dev,Values=owned" "Name=instance-state-name,Values=running" --query "Reservations[].Instances[].{Id:InstanceId, PublicIp:PublicIpAddress, PrivateIp:PrivateIpAddress}" --output table || true
           aws eks update-kubeconfig --name proshop-eks-dev --region us-east-1
-          echo "=== INGRESS ALL ==="; kubectl get ingress -A || true
-          echo "=== PROSHOP APP SYNC ==="; kubectl get application proshop -n argocd -o jsonpath="{.status.sync.status} {.status.health.status} {.status.conditions[*].message}" || true; echo
-          echo "=== PODS ==="; kubectl get pods -n proshop || true
+          echo "=== OPERATION STATE ==="; kubectl get application proshop -n argocd -o jsonpath="{.status.operationState.phase} {.status.operationState.message}" ; echo
+          echo "=== SYNC RESULT ==="; kubectl get application proshop -n argocd -o json | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d.get(status,{}).get(operationState,{}).get(syncResult,{}), indent=2)[:4000])"
+          echo "=== RESOURCE TREE ==="; kubectl get application proshop -n argocd -o json | python3 -c "import json,sys; d=json.load(sys.stdin); [print(r.get(kind), r.get(name), r.get(status), r.get(health,{}).get(status), r.get(message,)[:200]) for r in d.get(status,{}).get(resources,[])]"
+          echo "=== LBC LOGS ==="; kubectl logs -n kube-system -l app.kubernetes.io/name=aws-load-balancer-controller --tail=40 || true
