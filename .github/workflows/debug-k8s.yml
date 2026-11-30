@@ -1,0 +1,29 @@
+name: debug-k8s
+on:
+  workflow_dispatch: {}
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Kubeconfig
+        run: aws eks update-kubeconfig --name proshop-eks-dev --region us-east-1
+      - name: Diagnose proshop app
+        run: |
+          echo "=== PODS proshop ==="; kubectl get pods -n proshop -o wide || true
+          echo "=== PODS all ==="; kubectl get pods -A | grep -v Running || true
+          echo "=== DESCRIBE proshop pods ==="; kubectl describe pods -n proshop || true
+          echo "=== EVENTS proshop ==="; kubectl get events -n proshop --sort-by=.lastTimestamp | tail -30 || true
+          echo "=== ARGOCD APP proshop ==="; kubectl get application proshop -n argocd -o yaml || true
+          echo "=== BACKEND LOGS ==="; kubectl logs -n proshop -l app=backend --tail=50 || true
+          echo "=== FRONTEND LOGS ==="; kubectl logs -n proshop -l app=frontend --tail=50 || true
+          echo "=== SECRETS ==="; kubectl get secrets -n proshop; kubectl get externalsecrets -n proshop || true
+          echo "=== INGRESS ==="; kubectl get ingress -n proshop -o wide || true
